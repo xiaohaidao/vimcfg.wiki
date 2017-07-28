@@ -1,18 +1,26 @@
 
+## 初识
 
-[top]
+PROJECT (HELLO)
+SET(SRC_LIST main.c)
+MESSAGE(STATUS "This is BINARY dir " ${HELLO_BINARY_DIR})
+MESSAGE(STATUS "This is SOURCE dir "${HELLO_SOURCE_DIR})
+ADD_EXECUTABLE(hello ${SRC_LIST})
 
+
+* 增加子目录
 ADD_SUBDIRECTORY(source_dir [binary_dir] [EXCLUDE_FROM_ALL])
 这个指令用于向当前工程添加存放源文件的子目录，并可以指定中间二进制和目标二进制存放的位置。EXCLUDE_FROM_ALL 参数的含义是将这个目录从编译过程中排除，比如，工程的 example，可能就需要工程构建完成后，再进入 example 目录单独进行构建(当然，你也可以通过定义依赖来解决此类问题)。
 
+* 换个地方保存二进制或库
 可以通过 SET 指令重新定义 EXECUTABLE_OUTPUT_PATH 和 LIBRARY_OUTPUT_PATH 变量来指定最终的目标二进制的位置
 SET(EXECUTABLE_OUTPUT_PATH ${PROJECT_BINARY_DIR}/bin)
 SET(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR}/lib)
 在哪里 ADD_EXECUTABLE 或 ADD_LIBRARY,如果需要改变目标存放路径，就在哪里加入上述的定义。
 
 
+* 安装
 cmake -DCMAKE_INSTALL_PREFIX=/usr .
-
 
 CMAKE_INSTALL_PREFIX
 CMAKE_INSTALL_PREFIX 的默认定义是/usr/local
