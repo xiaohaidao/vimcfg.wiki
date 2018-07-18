@@ -370,5 +370,240 @@ bwmorph
 人脸识别系统
 
 
+# OpenCV
+
+## 核心core模块
+
+基础数据结构cv::Mat
+
+* addWeighted()，两个图像混合求和
+* image.convertTo(new_image, -1, alpha, beta)执行$g(i,j)=\alpha \cdot  f(i,j) + \beta$。$\alpha > 0和\beta$ 称作增益和偏置，通常用来控制对比度和亮度
+
+### 基本绘图基础数据结构Point(x,y)/Scalar(b,g,r)
+* line()直线
+* ellipse()椭圆
+* circle()画圆
+* fillPoly()多边形
+* rectangle()矩形
+
+```随机绘图
+/// 现在我们先画线
+c = Drawing_Random_Lines(image, window_name, rng);
+if( c != 0 ) return 0;
+/// 继续，这次是一些矩形
+c = Drawing_Random_Rectangles(image, window_name, rng);
+if( c != 0 ) return 0;
+/// 画一些弧线
+c = Drawing_Random_Ellipses( image, window_name, rng );
+if( c != 0 ) return 0;
+/// 画一些折线
+c = Drawing_Random_Polylines( image, window_name, rng );
+if( c != 0 ) return 0;
+/// 画被填充的多边形
+c = Drawing_Random_Filled_Polygons( image, window_name, rng );
+if( c != 0 ) return 0;
+/// 画圆
+c = Drawing_Random_Circles( image, window_name, rng );
+if( c != 0 ) return 0;
+/// 在随机的地方绘制文字
+c = Displaying_Random_Text( image, window_name, rng );
+if( c != 0 ) return 0;
+/// Displaying the big end!
+c = Displaying_Big_End( image, window_name, rng );
+```
+
+* dft()离散傅立叶变换
+
+## imgproc模块，图像处理
+
+### 图像平滑(模糊)处理
+
+* 归一化块滤波器(Normalized Box Filter)(最渐滤波器blur())：输出像素值是核窗口内像素值的均值(所有像素加权系数相等)
+* 高斯滤波器(Gaussian Filter)(最有用的滤波器GaussianBlur())
+* 中值滤波器(Median Filter)(用邻域像素的中值替代imedianBlur())
+* 双边滤波器(Bilateral Filter)(bilateralFilter())
+
+### 形态学变换
+
+形态学的核心函数是morphologyEx,通过参数来运行特定的形态学操作
+
+* 腐蚀与膨胀(Eroding and Dilating):两个函数为erode()和dilate()
+* 开运算(Opening)(先腐蚀再膨胀):open(src,element)=dilate(erode(src,element))
+* 闭运算(Closing)(x没膨胀再腐蚀):close(src,element)=erode(dilate(src,element))
+* 形态梯度(Morphological Gradient)(膨胀图和腐蚀图之差)：morph(src,element)=dilate(src,element)-erode(src,element)
+* 顶帽(Top Hat)(原图形与开运算图之差)：tophat(src,element)=src-open(src,element)
+* 黑帽(Black Hat)(闭运算图与原图形之差)：blackhat(src,image)=close(src,element)-src
+
+### 图形金字塔
+
+pyrUph和pyrDown对图形进行向上和向下采样
+
+一个图像金字塔是一系列图像的集合，所有图像来源于同一张原始图像，通过梯次向下采样获得，直到达到某个终止条件才停止采样
+高斯金字塔(Gaussian pyramid)：用来向下采样
+拉普拉斯金字塔(Laplacian pyramid)：从金字塔低层图像重建上层未采样图像
+
+### 阈值操作
+
+函数threshold,最简单的图像分割方法
+
+* 二进制阈值：大于阈值为255，小于阈值为0
+* 反二进制阈值
+* 截断阈值：大于阈值的为阈值，小于的不变
+* 0阈值：大于阈值的不变，小于的为0
+* 反0阈值
+
+### 给图像添加边界
+
+filter2d函数，执行卷积操作
+
+copyMakeBorder
+
+### 边缘检测
+
+* Sobel一阶导数
+* Scharr更准确地计算3x3核的导数
+
+* Laplacian(内部调用了Sobel)二阶导数，一阶导数极值地方二阶是为0，作为检测图像边缘的方法
+
+* Canny:消除噪声->求导->非极大值抑制->滞后阈值
+
+* 霍夫线变换:用来寻找直线的方法，变换前需对图像进行边缘检测处理
+
+如果交于一点的曲线的数量超过了阈值，那么可以认为这个交点所代表的参数对$(\theta ,r_\theta )$在原图像中为一条直线
+HoughLines[P]()
+
+* 霍夫圆变换:寻找圆
+
+HoughCircles()
+
+### 映射
+
+* Remapping重映射
+
+把一个图像中一个位置的像素放置到另一个图片指定位置的过程
+remap()
+放大、缩小、左右颠倒、上下颠倒
+
+* 仿射变换
+
+warpAffine()简单的重映射
+getRotationMatrix2D()来获得一个2x3的旋转矩阵
+
+旋转(线性变换)->平移(向量加)->缩放操作(线性变换)
+表示的是两幅图之间的关系
+
+### 直方图
+
+* 直方图均衡化：通过拉伸像素强度分布范围来增强图像对比度的一种方法。
+
+equalizeHist函数对图像进行直方图均衡化
+
+* 直方图计算
+
+split()将图像分割成单通道数组
+calcHist()计算图像阵列的直方图
+normalize()归一化数组
+
+* 直方图对比
+
+compareHist()产生一个表达两个直方图的相似度的数值
+四种对比标准来计算相似度：
+    * Correlation
+    * Chi-Square
+    * Intersection
+    * Bhattacharyya
+
+* 反向投影
+
+反向投影是一种记录给定图像中的像素点如何适应直方图模型像素分布的方式。即首先计算某一特征的直方图模型，然后使用模型去寻找图像中存在的该特征。
+
+calcBackProject绩反向投影，mixChannels组合图像的不同通道
+
+* 模板匹配
+
+minMaxLoc在给定的矩阵中寻找最大和最小值(包括他们的位置)
+matchTemplate在模板块和输入图像之间寻找匹配，获得匹配结果图像
+模板匹配算法：
+    * 平方差匹配method=CV_TM_SQDIFF
+    * 标准平方差匹配method=CV_TM_SQDIFF_NORMED
+    * 相关匹配method=CV_TM_CCORR模板和图像间的乘法操作，较大的数表示匹配程度较高
+    * 标准相关匹配method=CV_TM_CCORR_NORMED
+    * 相关匹配method=CV_TM_CCOEFF模板对其均值的相对值与图像对其均值的相关值进行匹配，1表示完美匹配，-1表示糟糕匹配，0表示没有任何相关性
+    * 标准相关匹配method=CV_TM_CCOEFF_NORMED
+
+* 在图像中寻找轮廓
+
+findContours/drawContours
+
+* 计算物体的凸包
+
+convexHull
+
+* 创建包围轮廓的矩形和圆形边界框
+
+boundingRect来计算包围轮廓的矩形框
+minEnclosingCircle来计算完全包围已有轮廓最小圆
+
+* 为轮廓创建可倾斜的边界框和椭圆
+
+minAreaRect/fitEllipse
+
+* 轮廓矩
+
+moments计算图像所有的矩
+contourAres来计算轮廓面积
+arcLength来计算轮廓或曲线长度
+
+* 多边形测试
+
+pointPolygonTest
+
+* 摄像机标定
+
+findChessboardCorners检测棋盘
+
+### feature2d模块
+
+* Harris角点检测子
+
+角点是两个边缘点连接点，代表了两个边缘变化的方向上的点。
+
+* Shi-Tomasi角点检测子
+
+* 定制化创建角点检测子
+
+cornerEigenValsAndVecs来计算像素对应的本征值和本征向量来确定其是否是焦角点
+cornerMinEigenVal通过最小化本征值来进行角点检测
+
+* 亚像素级的角点检测
+
+cornerSubPix寻找更精确的角点位置(浮点类型)
+
+* 特征点检测
+
+FeatureDetector接口来发现感兴趣点
+SurfFeatureDetector以及他的函数detect来实现检测过程
+drawKeypoints来绘制检测到的关键点
+
+* 特征描述
+
+DescriptorExtractor接口来寻找关键点对应的特征向量
+SurfDescriptorExtractor以及他的函数compute来完成特定计算
+BruteForceMatcher来匹配特征向量
+drawMatches来绘制检测到的匹配点
+
+* FLANN进行特征点匹配
+
+FlannBasedMatcher接口以及函数FLANN实现快速高效匹配
+
+* 使用二维特征点(Features2D)和单映射(Homography)寻找已知物体
+
+findHomography寻找匹配上的关键点的变换
+perspectiveTransform来映射点
+
+* 平面物体检测
+
+* objdetect模块，物体检测
+
 
 
