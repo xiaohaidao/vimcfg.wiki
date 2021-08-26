@@ -6,6 +6,8 @@
 
 指南适用于REST API和RPC API
 
+[API Improvement Proposal](https://google.aip.dev)
+
 ## 面向资源的设计
 
 ### 设计流程
