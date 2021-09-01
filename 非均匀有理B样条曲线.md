@@ -145,3 +145,4 @@ NLib
 
 **Reference**:
 - [An Introduction to NURBS](http://www.nar-associates.com/nurbs/c_code.html)
+- [CS3621 Introduction to Computing with Geometry Notes](https://pages.mtu.edu/~shene/COURSES/cs3621/NOTES/)
